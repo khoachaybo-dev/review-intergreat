@@ -327,11 +327,11 @@ function escapeHtml(str) {
    ============================================================================ */
 function initThreeParticleScenes() {
   const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (prefersReduced) return;
+  const speedScale = prefersReduced ? 0.25 : 1.0;
 
   const canvases = [
-    { id: "heroThreeCanvas", density: 1.0, showWireframe: true },
-    { id: "offerThreeCanvas", density: 0.7, showWireframe: false },
+    { id: "heroThreeCanvas", density: 1.0, showWireframe: true, speedScale },
+    { id: "offerThreeCanvas", density: 0.72, showWireframe: false, speedScale },
   ];
 
   canvases.forEach((cfg) => {
@@ -357,43 +357,44 @@ function mountThreeParticles(canvas, cfg) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
-    antialias: !isMobile,
-    powerPreference: "low-power",
+    antialias: true,
+    powerPreference: "high-performance",
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 120);
-  camera.position.z = 26;
+  const camera = new THREE.PerspectiveCamera(56, 1, 0.1, 160);
+  camera.position.set(0, 0, 28);
 
-  // Soft circular glow texture for particles (no harsh squares)
+  // Soft luminous radial sprite texture for glowing 3D depth particles
   const spriteCanvas = document.createElement("canvas");
   spriteCanvas.width = 64;
   spriteCanvas.height = 64;
   const sctx = spriteCanvas.getContext("2d");
-  const grad = sctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  const grad = sctx.createRadialGradient(32, 32, 1, 32, 32, 30);
   grad.addColorStop(0, "rgba(255,255,255,1)");
-  grad.addColorStop(0.35, "rgba(210,232,255,0.75)");
+  grad.addColorStop(0.28, "rgba(220,240,255,0.88)");
+  grad.addColorStop(0.65, "rgba(120,185,255,0.28)");
   grad.addColorStop(1, "rgba(255,255,255,0)");
   sctx.fillStyle = grad;
   sctx.fillRect(0, 0, 64, 64);
   const particleTex = new THREE.CanvasTexture(spriteCanvas);
 
-  // 3D depth particle cloud (sky blue, soft gold, crisp white)
-  const count = Math.round((isMobile ? 75 : 150) * cfg.density);
+  // 1. Multi-layer 3D Volumetric Particle Galaxy
+  const count = Math.round((isMobile ? 120 : 260) * cfg.density);
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const palette = [
-    new THREE.Color("#93c5fd"),
-    new THREE.Color("#ffd18c"),
-    new THREE.Color("#ffffff"),
-    new THREE.Color("#60a5fa"),
+    new THREE.Color("#7dd3fc"), // Luminous cyan-sky
+    new THREE.Color("#ffd166"), // Warm amber gold
+    new THREE.Color("#ffffff"), // Crisp star white
+    new THREE.Color("#60a5fa"), // Royal edtech blue
   ];
 
   for (let i = 0; i < count; i++) {
-    positions[i * 3] = (Math.random() - 0.5) * 52;
-    positions[i * 3 + 1] = (Math.random() - 0.5) * 30;
-    positions[i * 3 + 2] = (Math.random() - 0.5) * 26 - 2;
+    positions[i * 3] = (Math.random() - 0.5) * 62;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 34;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 32 - 3;
     const c = palette[i % palette.length];
     colors[i * 3] = c.r;
     colors[i * 3 + 1] = c.g;
@@ -405,24 +406,24 @@ function mountThreeParticles(canvas, cfg) {
   geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
 
   const mat = new THREE.PointsMaterial({
-    size: isMobile ? 0.52 : 0.62,
+    size: isMobile ? 0.68 : 0.82,
     map: particleTex,
     vertexColors: true,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.88,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
 
   const group = new THREE.Group();
-  const points = new THREE.Points(geo, mat);
-  group.add(points);
+  group.add(new THREE.Points(geo, mat));
 
-  // Subtle constellation lines connecting nearby 3D nodes for true depth perception
+  // 2. Glowing 3D Constellation Lines connecting nearby nodes
   const linePositions = [];
-  const maxDist = isMobile ? 6.5 : 7.5;
-  for (let i = 0; i < Math.min(count, 70); i++) {
-    for (let j = i + 1; j < Math.min(count, 70); j++) {
+  const maxDist = isMobile ? 7.2 : 8.4;
+  const lineLimit = Math.min(count, isMobile ? 55 : 95);
+  for (let i = 0; i < lineLimit; i++) {
+    for (let j = i + 1; j < lineLimit; j++) {
       const dx = positions[i * 3] - positions[j * 3];
       const dy = positions[i * 3 + 1] - positions[j * 3 + 1];
       const dz = positions[i * 3 + 2] - positions[j * 3 + 2];
@@ -439,44 +440,112 @@ function mountThreeParticles(canvas, cfg) {
     const lineGeo = new THREE.BufferGeometry();
     lineGeo.setAttribute("position", new THREE.Float32BufferAttribute(linePositions, 3));
     const lineMat = new THREE.LineBasicMaterial({
-      color: 0x8ec5ff,
+      color: 0x7dd3fc,
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.2,
       depthWrite: false,
+      blending: THREE.AdditiveBlending,
     });
     group.add(new THREE.LineSegments(lineGeo, lineMat));
   }
-
-  // Gentle floating 3D translucent wireframe polyhedra in background depth
-  let shapeA = null;
-  let shapeB = null;
-  if (cfg.showWireframe) {
-    const wfMat = new THREE.MeshBasicMaterial({
-      color: 0xffd18c,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.11,
-    });
-    shapeA = new THREE.Mesh(new THREE.IcosahedronGeometry(5.5, 1), wfMat);
-    shapeA.position.set(-14, 4, -9);
-    scene.add(shapeA);
-
-    const wfMat2 = new THREE.MeshBasicMaterial({
-      color: 0x93c5fd,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.1,
-    });
-    shapeB = new THREE.Mesh(new THREE.OctahedronGeometry(4.2, 0), wfMat2);
-    shapeB.position.set(16, -5, -10);
-    scene.add(shapeB);
-  }
-
   scene.add(group);
+
+  // 3. 3D Global Knowledge Sphere + Dual Glowing Orbital Rings (Hero Centerpiece!)
+  let globeGroup = null;
+  let ringA = null;
+  let ringB = null;
+  let satNodes = null;
+  if (cfg.showWireframe) {
+    globeGroup = new THREE.Group();
+    globeGroup.position.set(isMobile ? 2 : 3.5, isMobile ? 4.5 : 0.8, -6);
+
+    const sphereGeo = new THREE.IcosahedronGeometry(isMobile ? 6.2 : 8.2, 2);
+    const sphereMat = new THREE.MeshBasicMaterial({
+      color: 0x60a5fa,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.19,
+    });
+    globeGroup.add(new THREE.Mesh(sphereGeo, sphereMat));
+
+    // Glowing vertices on the 3D sphere (representing 120+ global IELTS hubs)
+    const spherePointsMat = new THREE.PointsMaterial({
+      size: isMobile ? 0.42 : 0.5,
+      map: particleTex,
+      color: 0xffd166,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    globeGroup.add(new THREE.Points(sphereGeo, spherePointsMat));
+
+    // Inner core soft glow sphere
+    const innerGeo = new THREE.IcosahedronGeometry(isMobile ? 4.0 : 5.4, 1);
+    const innerMat = new THREE.MeshBasicMaterial({
+      color: 0xffb703,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.14,
+    });
+    globeGroup.add(new THREE.Mesh(innerGeo, innerMat));
+
+    // Orbital Ring A (Warm Gold)
+    const torusGeoA = new THREE.TorusGeometry(isMobile ? 8.6 : 11.4, 0.045, 12, 96);
+    const torusMatA = new THREE.MeshBasicMaterial({
+      color: 0xffd166,
+      transparent: true,
+      opacity: 0.34,
+    });
+    ringA = new THREE.Mesh(torusGeoA, torusMatA);
+    ringA.rotation.x = Math.PI * 0.36;
+    ringA.rotation.y = Math.PI * 0.14;
+    globeGroup.add(ringA);
+
+    // Orbital Ring B (Electric Cyan)
+    const torusGeoB = new THREE.TorusGeometry(isMobile ? 10.2 : 13.4, 0.035, 12, 96);
+    const torusMatB = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.28,
+    });
+    ringB = new THREE.Mesh(torusGeoB, torusMatB);
+    ringB.rotation.x = -Math.PI * 0.28;
+    ringB.rotation.z = Math.PI * 0.22;
+    globeGroup.add(ringB);
+
+    // Orbiting luminous satellite particles
+    const satCount = 24;
+    const satPos = new Float32Array(satCount * 3);
+    const rSat = isMobile ? 8.6 : 11.4;
+    for (let i = 0; i < satCount; i++) {
+      const a = (i / satCount) * Math.PI * 2;
+      satPos[i * 3] = Math.cos(a) * rSat;
+      satPos[i * 3 + 1] = Math.sin(a) * rSat;
+      satPos[i * 3 + 2] = (Math.random() - 0.5) * 0.6;
+    }
+    const satGeo = new THREE.BufferGeometry();
+    satGeo.setAttribute("position", new THREE.BufferAttribute(satPos, 3));
+    satNodes = new THREE.Points(
+      satGeo,
+      new THREE.PointsMaterial({
+        size: 0.65,
+        map: particleTex,
+        color: 0xffe599,
+        transparent: true,
+        opacity: 0.95,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    ringA.add(satNodes);
+
+    scene.add(globeGroup);
+  }
 
   const resize = () => {
     const w = host.clientWidth || window.innerWidth;
-    const h = host.clientHeight || 520;
+    const h = host.clientHeight || 620;
     renderer.setSize(w, h, false);
     camera.aspect = w / Math.max(h, 1);
     camera.updateProjectionMatrix();
@@ -484,22 +553,28 @@ function mountThreeParticles(canvas, cfg) {
   resize();
   window.addEventListener("resize", resize);
 
-  // Subtle pointer parallax on desktop
+  // Interactive mouse 3D depth parallax on desktop
   let targetX = 0;
   let targetY = 0;
   if (!isMobile) {
-    window.addEventListener("pointermove", (e) => {
-      targetX = (e.clientX / window.innerWidth - 0.5) * 3.2;
-      targetY = -(e.clientY / window.innerHeight - 0.5) * 2.0;
-    }, { passive: true });
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        targetX = (e.clientX / window.innerWidth - 0.5) * 5.2;
+        targetY = -(e.clientY / window.innerHeight - 0.5) * 3.2;
+      },
+      { passive: true }
+    );
   }
 
-  // Pause rendering when off-screen to preserve battery & GPU
   let inView = true;
   if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((entries) => {
-      inView = entries[0]?.isIntersecting ?? true;
-    }, { threshold: 0.02 });
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.02 }
+    );
     io.observe(host);
   }
 
@@ -507,25 +582,22 @@ function mountThreeParticles(canvas, cfg) {
   const animate = () => {
     requestAnimationFrame(animate);
     if (!inView) return;
-    const t = clock.getElapsedTime();
+    const t = clock.getElapsedTime() * (cfg.speedScale ?? 1.0);
 
-    group.rotation.y = t * 0.032;
-    group.rotation.x = Math.sin(t * 0.16) * 0.05;
+    group.rotation.y = t * 0.045;
+    group.rotation.x = Math.sin(t * 0.18) * 0.07;
 
-    if (shapeA) {
-      shapeA.rotation.x = t * 0.08;
-      shapeA.rotation.y = t * 0.11;
-      shapeA.position.y = 4 + Math.sin(t * 0.55) * 0.9;
+    if (globeGroup) {
+      globeGroup.rotation.y = t * 0.11;
+      globeGroup.rotation.x = Math.sin(t * 0.25) * 0.14;
+      globeGroup.position.y = (isMobile ? 4.5 : 0.8) + Math.sin(t * 0.6) * 0.65;
     }
-    if (shapeB) {
-      shapeB.rotation.x = -t * 0.07;
-      shapeB.rotation.z = t * 0.09;
-      shapeB.position.y = -5 + Math.cos(t * 0.48) * 0.8;
-    }
+    if (ringA) ringA.rotation.z = t * 0.24;
+    if (ringB) ringB.rotation.z = -t * 0.16;
 
-    camera.position.x += (targetX - camera.position.x) * 0.035;
-    camera.position.y += (targetY - camera.position.y) * 0.035;
-    camera.lookAt(0, 0, 0);
+    camera.position.x += (targetX - camera.position.x) * 0.045;
+    camera.position.y += (targetY - camera.position.y) * 0.045;
+    camera.lookAt(0, 0, -2);
 
     renderer.render(scene, camera);
   };

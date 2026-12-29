@@ -301,17 +301,30 @@ textarea {
 }
 
 /* ==========================================================================
-   2. HERO + ABOVE-THE-FOLD LEAD FORM
+   2. HERO + 3D THREE.JS INTERACTIVE STAGE + FLOATING GLASS LEAD FORM
    ========================================================================== */
 .hero {
-  background: radial-gradient(circle at 18% 18%, rgba(43, 99, 189, 0.42), transparent 52%),
-    radial-gradient(circle at 86% 78%, rgba(255, 183, 3, 0.14), transparent 46%),
-    linear-gradient(135deg, var(--teal-950) 0%, var(--teal-900) 56%, #183b72 100%);
+  background:
+    radial-gradient(ellipse 68% 62% at 22% 18%, rgba(56, 189, 248, 0.22), transparent 62%),
+    radial-gradient(ellipse 54% 52% at 80% 78%, rgba(255, 183, 3, 0.16), transparent 58%),
+    radial-gradient(circle at 52% 48%, rgba(37, 99, 235, 0.22), transparent 65%),
+    linear-gradient(145deg, #040b18 0%, #091836 48%, #102a58 100%);
   color: var(--white);
-  padding: 56px 0 72px;
+  padding: 62px 0 84px;
   position: relative;
   overflow: hidden;
   isolation: isolate;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(147, 197, 253, 0.35) 35%, rgba(255, 209, 140, 0.45) 65%, transparent 100%);
+  z-index: 3;
 }
 
 .section--teal {
@@ -323,11 +336,43 @@ textarea {
 .three-bg-canvas {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.92;
+}
+
+.hero__glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.45;
+  animation: orbFloat 11s ease-in-out infinite alternate;
+}
+
+.hero__glow-orb--blue {
+  width: 380px;
+  height: 380px;
+  top: -110px;
+  left: -80px;
+  background: rgba(56, 189, 248, 0.36);
+}
+
+.hero__glow-orb--gold {
+  width: 320px;
+  height: 320px;
+  bottom: -90px;
+  right: 24%;
+  background: rgba(255, 183, 3, 0.24);
+  animation-delay: -4s;
+}
+
+@keyframes orbFloat {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(26px, 18px, 0) scale(1.08); }
 }
 
 .hero > .container,
@@ -338,8 +383,8 @@ textarea {
 
 .hero__grid {
   display: grid;
-  grid-template-columns: 1.18fr 0.82fr;
-  gap: 40px;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 42px;
   align-items: center;
 }
 
@@ -347,56 +392,121 @@ textarea {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .hero__badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 13px;
+  gap: 8px;
+  padding: 7px 14px;
   border-radius: var(--radius-pill);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.13);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #dff8f1;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2f1ff;
+}
+
+.hero__live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+  animation: livePulse 2s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes livePulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+  70% { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
 }
 
 .hero__badge--promo {
-  background: rgba(242, 159, 61, 0.2);
-  border-color: rgba(242, 159, 61, 0.55);
-  color: #ffd59e;
+  background: rgba(255, 183, 3, 0.15);
+  border-color: rgba(255, 209, 140, 0.42);
+  color: #ffe2a8;
 }
 
 .hero__title {
-  font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+  font-size: clamp(1.95rem, 3.7vw, 2.95rem);
   font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  margin-bottom: 16px;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  margin-bottom: 18px;
+  text-shadow: 0 6px 26px rgba(4, 11, 24, 0.45);
 }
 
 .hero__title span {
-  color: #ffd18c;
+  background: linear-gradient(118deg, #fff1c2 0%, #ffd166 48%, #ff9f1c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .hero__desc {
   font-size: 1.02rem;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(232, 242, 255, 0.88);
+  margin-bottom: 22px;
+  max-width: 590px;
+  line-height: 1.68;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-bottom: 24px;
-  max-width: 580px;
+}
+
+.hero-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.hero-chip-btn--play {
+  background: rgba(255, 183, 3, 0.16);
+  border: 1px solid rgba(255, 209, 140, 0.5);
+  color: #ffe5a8;
+  backdrop-filter: blur(10px);
+}
+
+.hero-chip-btn--play:hover {
+  background: rgba(255, 183, 3, 0.26);
+  transform: translateY(-2px);
+}
+
+.hero-chip-btn--ghost {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #e6f2ff;
+  backdrop-filter: blur(10px);
+}
+
+.hero-chip-btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+  transform: translateY(-2px);
 }
 
 .hero__specialist {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 16px 10px 10px;
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.1);
+  padding: 9px 16px 9px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  margin-bottom: 26px;
+  margin-bottom: 22px;
 }
 
 .hero__specialist img {
@@ -405,7 +515,7 @@ textarea {
   border-radius: 50%;
   object-fit: cover;
   object-position: top;
-  border: 2px solid #8be3ce;
+  border: 2px solid #ffd18c;
 }
 
 .hero__specialist-name {
@@ -415,54 +525,90 @@ textarea {
 }
 
 .hero__specialist-role {
-  font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.76rem;
+  color: rgba(226, 240, 255, 0.8);
 }
 
 .hero__stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin-bottom: 22px;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
 .stat-box {
-  background: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius-md);
   padding: 14px 14px;
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .stat-box__num {
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: 1.48rem;
   font-weight: 800;
-  color: #ffd18c;
+  color: #ffd166;
   line-height: 1.15;
   margin-bottom: 4px;
 }
 
 .stat-box__label {
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.85);
-  line-height: 1.35;
+  font-size: 0.78rem;
+  color: rgba(232, 242, 255, 0.84);
+  line-height: 1.38;
 }
 
 .hero__note {
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.79rem;
+  color: rgba(214, 232, 255, 0.74);
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-/* Lead Form Card */
+/* Lead Form Card (3D Elevated Glass-Edge Card) */
 .lead-card {
-  background: var(--white);
+  background: rgba(255, 255, 255, 0.97);
   color: var(--ink-900);
   border-radius: var(--radius-lg);
-  padding: 28px 26px;
-  box-shadow: var(--shadow-lg);
+  padding: 26px 24px 24px;
+  box-shadow: 0 26px 64px rgba(3, 10, 26, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.24);
+  position: relative;
+  overflow: hidden;
+}
+
+.lead-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #193a70 0%, #38bdf8 50%, #ffb703 100%);
+}
+
+.btn--primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn--primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.42) 50%, transparent 80%);
+  animation: btnShimmer 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes btnShimmer {
+  0%, 72% { left: -120%; }
+  100% { left: 160%; }
 }
 
 .lead-card__pill {
@@ -2124,9 +2270,6 @@ textarea {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
-  }
-  .three-bg-canvas {
-    display: none !important;
   }
 }
 
