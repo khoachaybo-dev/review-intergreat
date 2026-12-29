@@ -1810,7 +1810,7 @@ textarea {
 /* IELTS & English News Section */
 .news-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 22px;
   align-items: stretch;
 }
@@ -1905,6 +1905,20 @@ textarea {
   font-size: 0.82rem;
   color: var(--ink-700);
   line-height: 1.45;
+}
+
+.news-card__source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--teal-700);
+}
+
+.news-card__source-link:hover {
+  text-decoration: underline;
 }
 
 /* Score Badge inside Student Review Cards */
