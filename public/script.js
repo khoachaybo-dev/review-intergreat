@@ -41,9 +41,9 @@ const SITE_CONFIG = {
     },
   },
 
-  // Dán URL Google Apps Script Web App để tự động lưu lead về Google Sheets
-  // Để trống "" sẽ lưu tạm LocalStorage + hiện thông báo thành công
-  googleSheetWebhookUrl: "",
+  // URL Google Apps Script Web App tự động lưu dữ liệu từ cả 2 form về Google Sheets
+  googleSheetWebhookUrl:
+    "https://script.google.com/macros/s/AKfycbxXRxMwKPKaaekIzhunV_IP1Ijwn-6FfPGki1NVNc76AZCUNiICwoyY_SyEbTrSVkYalQ/exec",
 
   // Thời gian đếm ngược ưu đãi (giờ)
   countdownHours: 6,
@@ -267,8 +267,15 @@ function initLeadForms() {
         course: String(formData.get("course") || ""),
         note: String(formData.get("note") || "").trim(),
         sourceForm: form.id,
-        submittedAt: new Date().toLocaleString("vi-VN"),
+        pageUrl: window.location.href,
+        submittedAt: new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }),
       };
+
+      if (!payload.name) {
+        alert("Vui lòng nhập họ và tên của bạn nhé!");
+        form.querySelector('input[name="name"]')?.focus();
+        return;
+      }
 
       if (!/^(0|\+84)\d{8,10}$/.test(payload.phone)) {
         alert("Vui lòng nhập đúng số điện thoại (ví dụ: 0909133828) để Khoa gửi hướng dẫn IELTS AI Test qua Zalo nhé!");
@@ -283,17 +290,18 @@ function initLeadForms() {
 
       try {
         if (SITE_CONFIG.googleSheetWebhookUrl) {
+          // Dùng text/plain;charset=utf-8 để tránh CORS preflight khi gửi lên Google Apps Script Web App
           await fetch(SITE_CONFIG.googleSheetWebhookUrl, {
             method: "POST",
             mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify(payload),
           });
-        } else {
-          const saved = JSON.parse(localStorage.getItem("review_intergreat_demo_leads") || "[]");
-          saved.push(payload);
-          localStorage.setItem("review_intergreat_demo_leads", JSON.stringify(saved));
         }
+        // Luôn lưu thêm bản sao dự phòng tại LocalStorage trình duyệt
+        const saved = JSON.parse(localStorage.getItem("review_intergreat_demo_leads") || "[]");
+        saved.push(payload);
+        localStorage.setItem("review_intergreat_demo_leads", JSON.stringify(saved));
 
         if (summaryEl) {
           summaryEl.innerHTML = `
