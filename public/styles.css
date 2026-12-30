@@ -2535,18 +2535,48 @@ textarea {
     margin: 0 auto;
   }
 
+  .site-header__inner {
+    gap: 8px;
+  }
+
+  .brand {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand__logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .brand__name {
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
   .brand__tagline {
     display: none;
   }
 
+  .header-right {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
   .header-partner-btn {
-    padding: 7px 10px;
-    font-size: 0.74rem;
+    padding: 6px 9px;
+    font-size: 0.7rem;
   }
 
   .header-hotline {
-    padding: 7px 10px;
-    font-size: 0.76rem;
+    padding: 6px 9px;
+    font-size: 0.7rem;
+    gap: 4px;
+  }
+
+  .header-hotline svg {
+    display: none;
   }
 
   .countdown-box {

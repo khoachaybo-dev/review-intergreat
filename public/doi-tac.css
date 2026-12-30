@@ -506,8 +506,12 @@
 }
 
 @media (max-width: 767px) {
+  #openAddPartnerTop {
+    display: none;
+  }
+
   .partner-header-actions .header-nav-link {
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     padding: 6px 10px;
   }
 
