@@ -15,7 +15,41 @@
  */
 
 const SHEET_NAME = "KhachHang";
+const PARTNER_SHEET_NAME = "DoiTac";
 const NOTIFY_EMAIL = "khoachaybo@gmail.com"; // Để "" nếu không muốn nhận email báo khách mới
+
+const PARTNER_HEADERS = [
+  "Thời gian cập nhật",
+  "Tên đối tác",
+  "Người đại diện",
+  "SĐT / Zalo",
+  "Khu vực",
+  "Trạng thái",
+  "Mô hình sản phẩm",
+  "Mục tiêu kinh doanh",
+  "Tính cách (DISC)",
+  "Ghi chú tính cách",
+  "Khung giờ rảnh",
+  "Chi tiết giờ rảnh",
+  "Kênh ưu tiên",
+  "Lịch họp / Đào tạo kế tiếp",
+  "Chủ đề họp",
+];
+
+function getOrInitPartnerSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(PARTNER_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(PARTNER_SHEET_NAME);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(PARTNER_HEADERS);
+    sheet.getRange(1, 1, 1, PARTNER_HEADERS.length)
+      .setBackground("#122B54").setFontColor("#FFFFFF").setFontWeight("bold");
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
 
 const HEADERS = [
   "Thời gian đăng ký",
@@ -70,8 +104,37 @@ function doPost(e) {
       data = e.parameter;
     }
 
-    const sheet = getOrInitSheet();
     const nowVN = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss");
+
+    // Nếu dữ liệu gửi từ Kênh Quản Lý Đối Tác (doi-tac.html) -> ghi vào sheet riêng "DoiTac"
+    if (data.recordType === "partner" && data.partner) {
+      const p = data.partner;
+      const pSheet = getOrInitPartnerSheet();
+      const rawPPhone = String(p.phone || "").trim();
+      const safePPhone = rawPPhone ? "'" + rawPPhone.replace(/^'+/, "") : "";
+      pSheet.appendRow([
+        data.submittedAt || nowVN,
+        String(p.name || "").trim(),
+        String(p.rep || "").trim(),
+        safePPhone,
+        String(p.city || "").trim(),
+        String(p.status || "").trim(),
+        String(p.model || "").trim(),
+        String(p.goal || "").trim(),
+        String(p.personality || "").trim(),
+        String(p.personalityNotes || "").trim(),
+        Array.isArray(p.freeSlots) ? p.freeSlots.join(", ") : String(p.freeSlots || ""),
+        String(p.freeDetail || "").trim(),
+        String(p.commChannel || "").trim(),
+        String(p.nextMeeting || "").trim(),
+        String(p.meetingTopic || "").trim(),
+      ]);
+      return ContentService.createTextOutput(
+        JSON.stringify({ ok: true, message: "Saved partner to DoiTac sheet" })
+      ).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    const sheet = getOrInitSheet();
     const rawPhone = String(data.phone || "").trim();
     // Thêm dấu ' phía trước để Google Sheets giữ nguyên số 0 đầu của SĐT Việt Nam
     const safePhone = rawPhone ? "'" + rawPhone.replace(/^'+/, "") : "";

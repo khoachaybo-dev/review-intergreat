@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kênh Quản Lý Đối Tác InterGreat — Tính Cách, Thời Gian Rảnh &amp; Chiến Lược AI</title>
+  <meta
+    name="description"
+    content="Kênh quản lý đối tác InterGreat giúp Leader &amp; AI nắm rõ tính cách (DISC), khung giờ rảnh và mục tiêu kinh doanh của từng đối tác để lên chiến lược phù hợp và đặt lịch họp/đào tạo hiệu quả."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Montserrat:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="doi-tac.css" />
+</head>
+<body class="partner-page">
+
+  <!-- TOP HEADER -->
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a href="index.html" class="brand">
+        <div class="brand__logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand__name">INTERGREAT PARTNER HUB</div>
+          <div class="brand__tagline">Quản Lý Đối Tác · Tính Cách · Lịch Rảnh · Chiến Lược AI</div>
+        </div>
+      </a>
+
+      <div class="partner-header-actions">
+        <a href="index.html" class="header-nav-link">← Trang Review chính</a>
+        <button type="button" class="btn btn--primary btn--sm" id="openAddPartnerTop">+ Thêm đối tác</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO COMPACT WITH 3D PARTICLES -->
+    <section class="partner-hero">
+      <canvas class="three-bg-canvas" id="partnerThreeCanvas" aria-hidden="true"></canvas>
+      <div class="container partner-hero__inner">
+        <div>
+          <span class="hero__badge"><span class="hero__live-dot"></span>Kênh Quản Lý Đối Tác · AI &amp; Leader Workspace</span>
+          <h1 class="partner-hero__title">
+            Quản Lý Đối Tác InterGreat theo <span>Tính Cách &amp; Thời Gian Rảnh</span>
+          </h1>
+          <p class="partner-hero__desc">
+            Ghi nhận rõ nhóm tính cách (DISC), khung giờ rảnh thực tế và mục tiêu từng trung tâm đối tác — để <strong>AI &amp; Leader</strong> lên đúng chiến lược kinh doanh, đặt lịch họp online &amp; đào tạo sát mục tiêu.
+          </p>
+        </div>
+
+        <div class="partner-kpi-grid" id="partnerKpiGrid">
+          <div class="kpi-tile">
+            <div class="kpi-tile__num" id="kpiTotal">0</div>
+            <div class="kpi-tile__label">Tổng đối tác</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-tile__num" id="kpiActive">0</div>
+            <div class="kpi-tile__label">Đang hợp tác / Pilot</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-tile__num" id="kpiMeetings">0</div>
+            <div class="kpi-tile__label">Lịch họp sắp tới</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-tile__num" id="kpiHot">0</div>
+            <div class="kpi-tile__label">Tiềm năng nóng</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILTER & TOOLBAR -->
+    <section class="partner-workspace">
+      <div class="container">
+        <div class="toolbar-card">
+          <div class="toolbar-row">
+            <div class="search-box">
+              <input type="search" id="searchPartner" class="form-control" placeholder="Tìm theo tên trung tâm, người đại diện, khu vực, mục tiêu..." />
+            </div>
+
+            <select id="filterPersonality" class="form-control toolbar-select" aria-label="Lọc theo nhóm tính cách">
+              <option value="all">Tất cả tính cách (DISC)</option>
+              <option value="D">D — Quyết đoán · Thích số liệu</option>
+              <option value="I">I — Nhiệt tình · Thích kết nối</option>
+              <option value="S">S — Kiên định · Chú trọng uy tín</option>
+              <option value="C">C — Tỉ mỉ · Thích quy trình chuẩn</option>
+            </select>
+
+            <select id="filterSlot" class="form-control toolbar-select" aria-label="Lọc theo khung giờ rảnh">
+              <option value="all">Tất cả khung giờ rảnh</option>
+              <option value="Sáng T2-T6">Sáng T2–T6 (08:30–11:30)</option>
+              <option value="Chiều T2-T6">Chiều T2–T6 (14:00–17:00)</option>
+              <option value="Tối T2-T6">Tối T2–T6 (19:30–21:30)</option>
+              <option value="Sáng T7-CN">Sáng T7–CN</option>
+              <option value="Chiều/Tối T7-CN">Chiều/Tối T7–CN</option>
+            </select>
+
+            <select id="filterStatus" class="form-control toolbar-select" aria-label="Lọc theo trạng thái">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="Đang hợp tác">Đang hợp tác</option>
+              <option value="Đang triển khai Pilot">Đang triển khai Pilot</option>
+              <option value="Tiềm năng nóng">Tiềm năng nóng</option>
+              <option value="Cần chăm sóc lại">Cần chăm sóc lại</option>
+            </select>
+          </div>
+
+          <div class="toolbar-actions">
+            <div class="toolbar-actions__left">
+              <button type="button" class="btn btn--primary btn--sm" id="openAddPartnerBtn">+ Thêm đối tác mới</button>
+              <button type="button" class="btn btn--outline btn--sm" id="openScheduleBoardBtn">📅 Bảng khung giờ rảnh chung</button>
+            </div>
+            <div class="toolbar-actions__right">
+              <button type="button" class="btn btn--ghost btn--sm" id="exportCsvBtn">Xuất CSV (Excel/Sheet)</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="exportJsonBtn">Sao lưu JSON</button>
+              <label class="btn btn--ghost btn--sm" style="cursor:pointer;">
+                Nhập JSON
+                <input type="file" id="importJsonInput" accept="application/json" hidden />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- PARTNERS LIST GRID -->
+        <div class="partners-grid" id="partnersGrid"></div>
+
+        <!-- EMPTY STATE -->
+        <div class="empty-state" id="emptyState" hidden>
+          <h3>Chưa có đối tác nào khớp bộ lọc</h3>
+          <p>Thử đổi bộ lọc hoặc bấm nút <strong>+ Thêm đối tác mới</strong> để tạo hồ sơ tính cách &amp; lịch rảnh ngay.</p>
+          <button type="button" class="btn btn--primary btn--sm" id="resetFilterBtn">Hiển thị tất cả đối tác</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© 2026 INTERGREAT PARTNER HUB • PHẠM ĐĂNG KHOA (<a href="index.html" style="color:#ffd18c;text-decoration:underline;">Quay lại trang Review InterGreat</a>)</span>
+        <span>Dữ liệu lưu tự động trên trình duyệt • Hỗ trợ xuất CSV &amp; đồng bộ Google Sheet</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       MODAL 1: THÊM / CHỈNH SỬA HỒ SƠ ĐỐI TÁC
+       ====================================================================== -->
+  <div class="modal" id="partnerFormModal" role="dialog" aria-modal="true" aria-label="Hồ sơ đối tác InterGreat">
+    <div class="modal__box modal__box--wide">
+      <button type="button" class="modal__close" data-close-modal="partnerFormModal" aria-label="Đóng">×</button>
+      <h2 class="modal-heading" id="partnerModalTitle">Thêm đối tác InterGreat mới</h2>
+      <p class="modal-sub">Ghi rõ tính cách, khung giờ rảnh và mục tiêu để AI &amp; Leader đề xuất chiến lược kinh doanh và lịch họp/đào tạo chuẩn nhất.</p>
+
+      <form id="partnerForm" class="partner-form">
+        <input type="hidden" id="p-id" name="id" />
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="p-name">Tên trung tâm / Đối tác *</label>
+            <input class="form-control" id="p-name" name="name" type="text" placeholder="VD: Anh ngữ AMA Buôn Ma Thuột" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="p-rep">Người đại diện / Chủ trung tâm *</label>
+            <input class="form-control" id="p-rep" name="rep" type="text" placeholder="VD: Anh Cường / Cô Hồng Phương" required />
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label" for="p-phone">Số điện thoại / Zalo *</label>
+            <input class="form-control" id="p-phone" name="phone" type="tel" placeholder="0909133828" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="p-city">Khu vực / Tỉnh thành</label>
+            <input class="form-control" id="p-city" name="city" type="text" placeholder="VD: Đắk Lắk, Hà Nội, TP.HCM" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="p-status">Trạng thái hợp tác</label>
+            <select class="form-control" id="p-status" name="status">
+              <option value="Đang hợp tác">Đang hợp tác</option>
+              <option value="Đang triển khai Pilot">Đang triển khai Pilot</option>
+              <option value="Tiềm năng nóng">Tiềm năng nóng</option>
+              <option value="Cần chăm sóc lại">Cần chăm sóc lại</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="p-model">Mô hình sản phẩm trọng tâm</label>
+            <select class="form-control" id="p-model" name="model">
+              <option value="IELTS Hybrid (Online + Offline)">IELTS Hybrid (Online + Offline)</option>
+              <option value="IELTS AI Test &amp; Khảo thí đầu vào">IELTS AI Test &amp; Khảo thí đầu vào</option>
+              <option value="Đối tác Học thuật &amp; Chăm sóc 2 lớp">Đối tác Học thuật &amp; Chăm sóc 2 lớp</option>
+              <option value="Khóa IELTS Online &amp; Du học">Khóa IELTS Online &amp; Du học</option>
+              <option value="Cộng đồng / CLB Tiếng Anh">Cộng đồng / CLB Tiếng Anh</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="p-goal">Mục tiêu kinh doanh / Đào tạo trọng tâm *</label>
+            <input class="form-control" id="p-goal" name="goal" type="text" placeholder="VD: Tuyển +15 HV IELTS/tháng bằng AI Test miễn phí" required />
+          </div>
+        </div>
+
+        <div class="form-section-divider">1. Hồ sơ tính cách &amp; phong cách làm việc (Để AI/Leader chọn cách tiếp cận)</div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="p-personality">Nhóm tính cách chủ đạo (DISC) *</label>
+            <select class="form-control" id="p-personality" name="personality" required>
+              <option value="D">D — Quyết đoán · Thích kết quả nhanh &amp; số liệu rõ</option>
+              <option value="I">I — Nhiệt tình · Thích kết nối, sự kiện &amp; câu chuyện</option>
+              <option value="S">S — Kiên định · Đề cao uy tín, an toàn &amp; chăm sóc kỹ</option>
+              <option value="C">C — Tỉ mỉ · Thích quy trình chuẩn &amp; bằng chứng chi tiết</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="p-comm">Kênh &amp; hình thức làm việc ưa thích</label>
+            <select class="form-control" id="p-comm" name="commChannel">
+              <option value="Zoom / Google Meet (Online 30–45p)">Zoom / Google Meet (Online 30–45p)</option>
+              <option value="Zalo Call nhanh (15–20p)">Zalo Call nhanh (15–20p)</option>
+              <option value="Gặp trực tiếp tại trung tâm">Gặp trực tiếp tại trung tâm</option>
+              <option value="Nhắn Zalo + gửi tài liệu tóm tắt">Nhắn Zalo + gửi tài liệu tóm tắt</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="p-personality-notes">Ghi chú tính cách, động lực &amp; điều cần tránh khi trao đổi</label>
+          <textarea class="form-control" id="p-personality-notes" name="personalityNotes" rows="2" placeholder="VD: Thích vào thẳng giải pháp tăng học viên, ghét lan man; rất quan tâm cảm nhận phụ huynh..."></textarea>
+        </div>
+
+        <div class="form-section-divider">2. Thời gian rảnh &amp; Lịch họp Online / Đào tạo sắp tới</div>
+
+        <div class="form-group">
+          <label class="form-label">Khung giờ rảnh ưu tiên trong tuần (chọn nhiều khung)</label>
+          <div class="slot-picker" id="slotPicker">
+            <label class="slot-check"><input type="checkbox" name="freeSlots" value="Sáng T2-T6" /><span>Sáng T2–T6 (08:30–11:30)</span></label>
+            <label class="slot-check"><input type="checkbox" name="freeSlots" value="Chiều T2-T6" /><span>Chiều T2–T6 (14:00–17:00)</span></label>
+            <label class="slot-check"><input type="checkbox" name="freeSlots" value="Tối T2-T6" /><span>Tối T2–T6 (19:30–21:30)</span></label>
+            <label class="slot-check"><input type="checkbox" name="freeSlots" value="Sáng T7-CN" /><span>Sáng T7–CN</span></label>
+            <label class="slot-check"><input type="checkbox" name="freeSlots" value="Chiều/Tối T7-CN" /><span>Chiều/Tối T7–CN</span></label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="p-free-detail">Chi tiết thời gian rảnh &amp; giờ bận cần tránh</label>
+          <input class="form-control" id="p-free-detail" name="freeDetail" type="text" placeholder="VD: Rảnh nhất T3 &amp; T5 lúc 14:30–16:30; tránh T2 sáng (họp nội bộ) và buổi tối (đứng lớp)" />
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label" for="p-next-meeting">Lịch họp / Đào tạo kế tiếp</label>
+            <input class="form-control" id="p-next-meeting" name="nextMeeting" type="datetime-local" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="p-meeting-topic">Chủ đề họp / Training</label>
+            <input class="form-control" id="p-meeting-topic" name="meetingTopic" type="text" placeholder="VD: Training quy trình test AI đầu vào" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="p-meeting-link">Link Zoom / Google Meet</label>
+            <input class="form-control" id="p-meeting-link" name="meetingLink" type="url" placeholder="https://meet.google.com/..." />
+          </div>
+        </div>
+
+        <div class="form-footer-btns">
+          <button type="button" class="btn btn--outline" data-close-modal="partnerFormModal">Hủy</button>
+          <button type="submit" class="btn btn--primary">Lưu hồ sơ đối tác</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: CHIẾN LƯỢC AI & KỊCH BẢN HỌP / ĐÀO TẠO THEO ĐỐI TÁC
+       ====================================================================== -->
+  <div class="modal" id="strategyModal" role="dialog" aria-modal="true" aria-label="Chiến lược AI và kịch bản họp đối tác">
+    <div class="modal__box modal__box--wide">
+      <button type="button" class="modal__close" data-close-modal="strategyModal" aria-label="Đóng">×</button>
+      <div id="strategyModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 3: BẢNG KHUNG GIỜ RẢNH CHUNG ĐỂ GOM NHÓM ĐÀO TẠO ONLINE
+       ====================================================================== -->
+  <div class="modal" id="scheduleBoardModal" role="dialog" aria-modal="true" aria-label="Bảng khung giờ rảnh chung các đối tác">
+    <div class="modal__box modal__box--wide">
+      <button type="button" class="modal__close" data-close-modal="scheduleBoardModal" aria-label="Đóng">×</button>
+      <h2 class="modal-heading">Bảng Khung Giờ Rảnh Chung — Gom Nhóm Đào Tạo Online</h2>
+      <p class="modal-sub">AI tự động nhóm các đối tác có chung khung giờ rảnh để Leader tổ chức buổi training / họp nhóm hiệu quả nhất.</p>
+      <div id="scheduleBoardBody"></div>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js" defer></script>
+  <script src="doi-tac.js" defer></script>
+</body>
+</html>
